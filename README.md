@@ -1,17 +1,17 @@
 # FAQ Support Chatbot
 
-FAQ Support Chatbot is an AI Engineering training project that explores retrieval techniques for a customer support knowledge base. The current implementation loads Markdown FAQ documents, splits them into section-based chunks, creates local embeddings with Ollama, stores vectors in ChromaDB, and supports semantic and BM25 lexical retrieval. It combines both rankings through Reciprocal Rank Fusion (RRF).
+FAQ Support Chatbot is an AI Engineering training project that explores retrieval-augmented generation for a customer support knowledge base. The current implementation loads Markdown FAQ documents, splits them into section-based chunks, creates local embeddings with Ollama, stores vectors in ChromaDB, and supports semantic and BM25 lexical retrieval. It combines both rankings through Reciprocal Rank Fusion (RRF) and uses the retrieved context to generate grounded answers with Ollama.
 
-The project is under active development. It currently provides the retrieval foundation rather than a complete conversational application.
+The project is under active development. It currently provides a local command-line RAG pipeline rather than a complete conversational application.
 
 ## Objective
 
-The objective is to build a support assistant that can locate relevant information from a controlled FAQ knowledge base. The project is being developed incrementally to practice document ingestion, chunking, vector storage, semantic search, lexical retrieval, and hybrid ranking.
+The objective is to build a support assistant that can locate relevant information from a controlled FAQ knowledge base and generate answers grounded in the retrieved sections. The project is being developed incrementally to practice document ingestion, chunking, vector storage, hybrid retrieval, and local answer generation.
 
 ## Technologies
 
 - Python 3.11
-- Ollama with the `nomic-embed-text` model
+- Ollama with the `nomic-embed-text` embedding model and `llama3.2:3b` generation model
 - ChromaDB for local vector persistence
 - `rank-bm25` for lexical retrieval
 
@@ -27,8 +27,10 @@ Dependency versions are pinned in `requirements.txt` to the versions found in th
 - Retrieving the most relevant chunks by cosine distance
 - Ranking lexical matches with BM25
 - Combining semantic and lexical rankings with Reciprocal Rank Fusion
+- Building a context from the highest-ranked FAQ sections
+- Prompting Ollama to answer from retrieved context and include source chunk IDs
 
-The project does not yet generate conversational answers or expose an API or user interface.
+The project does not yet expose an API or user interface.
 
 ## Project Structure
 
@@ -36,6 +38,7 @@ The project does not yet generate conversational answers or expose an API or use
 faq-support-chatbot/
 |-- app/
 |   |-- embeddings.py       # Ollama embedding client
+|   |-- generation.py       # Context construction and answer generation
 |   |-- ingestion.py        # Document loading and section-based chunking
 |   |-- hybrid_search.py    # Reciprocal Rank Fusion for hybrid retrieval
 |   |-- lexical_search.py   # BM25 lexical retrieval
@@ -89,10 +92,11 @@ faq-support-chatbot/
    python -m pip install -r requirements.txt
    ```
 
-4. Download the embedding model:
+4. Download the embedding and generation models:
 
    ```bash
    ollama pull nomic-embed-text
+   ollama pull llama3.2:3b
    ```
 
 ## Running the Current Pipeline
@@ -123,15 +127,20 @@ Run commands from the repository root while Ollama is available locally.
    python -m app.hybrid_search
    ```
 
-The first command creates the ignored `chroma_data/` directory. The search commands prompt for a query and print the retrieved chunks. Hybrid search combines semantic and lexical rankings through RRF.
+5. Generate an answer from hybrid retrieval results:
+
+   ```bash
+   python -m app.generation
+   ```
+
+The first command creates the ignored `chroma_data/` directory. The search commands prompt for a query and print the retrieved chunks. Hybrid search combines semantic and lexical rankings through RRF. The generation command prints the retrieved context followed by an answer produced from that context.
 
 ## Development Status
 
-The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, BM25 lexical search, and RRF-based hybrid search are present. Automated tests, evaluation workflows, response generation, and an end-user interface are not implemented yet.
+The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, BM25 lexical search, RRF-based hybrid search, and local RAG answer generation are present. Automated tests, evaluation workflows, and an end-user interface are not implemented yet.
 
 ## Planned Work
 
 - Add automated tests for ingestion and retrieval behavior
 - Add retrieval evaluation cases and measurements
-- Add answer generation grounded in retrieved FAQ sections
 - Expose the completed pipeline through an application interface
