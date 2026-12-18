@@ -1,4 +1,5 @@
 import ollama
+from app.validation import validate_citations
 
 from app.hybrid_search import hybrid_search
 
@@ -24,7 +25,7 @@ def generate_answer(query: str, context: str) -> str:
     - Ignorá los fragmentos que no estén relacionados con la pregunta.
     - Si disponés de información parcial, respondé con lo que sabés.
     - No inventes información.
-    - Si no existe información relevante, indicá que no disponés de ella.
+    - Si no existe información relevante, respondé exactamente: No dispongo de información suficiente.
     - Incluí el ID de la fuente utilizada entre corchetes.
 
     Contexto:
@@ -44,14 +45,17 @@ def generate_answer(query: str, context: str) -> str:
 
     return response["message"]["content"]
 
+def ask(query: str) -> str:
+    documents = hybrid_search(query)
+    context = build_context(documents)
+    answer = generate_answer(query, context)
+
+    if not validate_citations(answer, documents):
+        return "No dispongo de información suficiente para dar una respuesta respaldada."
+
+    return answer
+
 
 if __name__ == "__main__":
     query = input("Ingrese su consulta: ")
-
-    documents = hybrid_search(query)
-    context = build_context(documents)
-    print(context)
-    print("\n")
-    answer = generate_answer(query, context)
-
-    print(answer)
+    print(ask(query))

@@ -29,6 +29,8 @@ Dependency versions are pinned in `requirements.txt` to the versions found in th
 - Combining semantic and lexical rankings with Reciprocal Rank Fusion
 - Building a context from the highest-ranked FAQ sections
 - Prompting Ollama to answer from retrieved context and include source chunk IDs
+- Validating that generated citations are present and match retrieved chunk IDs
+- Returning a fallback message when citation validation fails
 
 The project does not yet expose an API or user interface.
 
@@ -43,6 +45,7 @@ faq-support-chatbot/
 |   |-- hybrid_search.py    # Reciprocal Rank Fusion for hybrid retrieval
 |   |-- lexical_search.py   # BM25 lexical retrieval
 |   |-- retrieval.py        # Semantic retrieval
+|   |-- validation.py       # Citation extraction and ID validation
 |   `-- vector_store.py     # ChromaDB setup and document indexing
 |-- data/                   # Markdown FAQ knowledge base
 |-- .gitignore
@@ -133,11 +136,17 @@ Run commands from the repository root while Ollama is available locally.
    python -m app.generation
    ```
 
-The first command creates the ignored `chroma_data/` directory. The search commands prompt for a query and print the retrieved chunks. Hybrid search combines semantic and lexical rankings through RRF. The generation command prints the retrieved context followed by an answer produced from that context.
+The first command creates the ignored `chroma_data/` directory. The search commands prompt for a query and print the retrieved chunks. Hybrid search combines semantic and lexical rankings through RRF. The generation command runs the complete `ask()` flow and prints either the generated answer or a fallback message when citation validation fails.
+
+## Citation Validation
+
+The validation step extracts bracketed citations from the generated answer and checks them against the IDs of the chunks returned by hybrid retrieval. A regular answer must include at least one citation, and every extracted citation must match a retrieved chunk ID. The exact no-information response defined in the prompt is accepted without a citation.
+
+This is a structural validation only. It does not verify that a cited chunk supports a specific statement, that every statement has a citation, or that the generated answer is factually correct.
 
 ## Development Status
 
-The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, BM25 lexical search, RRF-based hybrid search, and local RAG answer generation are present. Automated tests, evaluation workflows, and an end-user interface are not implemented yet.
+The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, BM25 lexical search, RRF-based hybrid search, local RAG answer generation, and structural citation validation are present. Automated tests, evaluation workflows, semantic citation verification, and an end-user interface are not implemented yet.
 
 ## Planned Work
 
