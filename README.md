@@ -1,12 +1,12 @@
 # FAQ Support Chatbot
 
-FAQ Support Chatbot is an AI Engineering training project that explores retrieval techniques for a customer support knowledge base. The current implementation loads Markdown FAQ documents, splits them into section-based chunks, creates local embeddings with Ollama, stores vectors in ChromaDB, and retrieves semantically related sections. It also prepares a tokenized corpus for BM25 lexical retrieval.
+FAQ Support Chatbot is an AI Engineering training project that explores retrieval techniques for a customer support knowledge base. The current implementation loads Markdown FAQ documents, splits them into section-based chunks, creates local embeddings with Ollama, stores vectors in ChromaDB, and supports semantic and BM25 lexical retrieval. It combines both rankings through Reciprocal Rank Fusion (RRF).
 
 The project is under active development. It currently provides the retrieval foundation rather than a complete conversational application.
 
 ## Objective
 
-The objective is to build a support assistant that can locate relevant information from a controlled FAQ knowledge base. The project is being developed incrementally to practice document ingestion, chunking, vector storage, semantic search, and lexical retrieval.
+The objective is to build a support assistant that can locate relevant information from a controlled FAQ knowledge base. The project is being developed incrementally to practice document ingestion, chunking, vector storage, semantic search, lexical retrieval, and hybrid ranking.
 
 ## Technologies
 
@@ -25,7 +25,8 @@ Dependency versions are pinned in `requirements.txt` to the versions found in th
 - Generating document and query embeddings through a local Ollama service
 - Persisting embeddings and metadata in a local ChromaDB collection
 - Retrieving the most relevant chunks by cosine distance
-- Tokenizing the corpus, removing a small Spanish stop-word set, and initializing a BM25 index
+- Ranking lexical matches with BM25
+- Combining semantic and lexical rankings with Reciprocal Rank Fusion
 
 The project does not yet generate conversational answers or expose an API or user interface.
 
@@ -36,7 +37,8 @@ faq-support-chatbot/
 |-- app/
 |   |-- embeddings.py       # Ollama embedding client
 |   |-- ingestion.py        # Document loading and section-based chunking
-|   |-- lexical_search.py   # Tokenization and BM25 corpus preparation
+|   |-- hybrid_search.py    # Reciprocal Rank Fusion for hybrid retrieval
+|   |-- lexical_search.py   # BM25 lexical retrieval
 |   |-- retrieval.py        # Semantic retrieval
 |   `-- vector_store.py     # ChromaDB setup and document indexing
 |-- data/                   # Markdown FAQ knowledge base
@@ -109,18 +111,26 @@ Run commands from the repository root while Ollama is available locally.
    python -m app.retrieval
    ```
 
-The first command creates the ignored `chroma_data/` directory. The second command prompts for a query and prints the retrieved chunks with their metadata and cosine distances.
+3. Run an interactive lexical search:
 
-The BM25 module currently prepares its corpus and index when imported; it does not yet provide a command-line search flow.
+   ```bash
+   python -m app.lexical_search
+   ```
+
+4. Run an interactive hybrid search:
+
+   ```bash
+   python -m app.hybrid_search
+   ```
+
+The first command creates the ignored `chroma_data/` directory. The search commands prompt for a query and print the retrieved chunks. Hybrid search combines semantic and lexical rankings through RRF.
 
 ## Development Status
 
-The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, and the initial BM25 corpus are present. Automated tests, evaluation workflows, response generation, and an end-user interface are not implemented yet.
+The project is in development as part of a progressive AI Engineering learning path. Document ingestion, section-based chunking, local embedding generation, ChromaDB indexing, semantic retrieval, BM25 lexical search, and RRF-based hybrid search are present. Automated tests, evaluation workflows, response generation, and an end-user interface are not implemented yet.
 
 ## Planned Work
 
-- Add a callable BM25 search flow
-- Explore combined semantic and lexical retrieval
 - Add automated tests for ingestion and retrieval behavior
 - Add retrieval evaluation cases and measurements
 - Add answer generation grounded in retrieved FAQ sections
