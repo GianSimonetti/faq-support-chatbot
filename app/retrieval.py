@@ -2,7 +2,7 @@ from app.vector_store import collection
 from app.embeddings import get_embedding
 
 
-def semantic_search(query: str, top_k: int = 3) -> list[dict]:
+def semantic_search(query: str, top_k: int = 3,max_distance: float = 0.4) -> list[dict]:
     query_embedding = get_embedding(f"search_query: {query}")
 
     results = collection.query(
@@ -18,6 +18,9 @@ def semantic_search(query: str, top_k: int = 3) -> list[dict]:
         results["distances"][0],
         results["metadatas"][0]
     ):
+        if distance > max_distance:
+            continue
+
         documents.append({
             "id": chunk_id,
             "text": text,
